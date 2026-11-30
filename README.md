@@ -75,7 +75,7 @@ Box Internet (<IP_BOX>)
 │
 └─ LAN (<LAN>/24)
    │
-   ├─ Machine #1 : EXTRANET (DMZ) — Beelink S12, PVE 9.1
+   ├─ Machine #1 : EXTRANET (DMZ) — Beelink S12, PVE 9.3.1
    │  ├─ Proxmox host        : <IP_PVE_EXTRANET>
    │  ├─ VM-EXTRANET (101)   : <IP_VM_EXTRANET>
    │  │   └─ Services : NPM, UFW, fail2ban
@@ -99,7 +99,7 @@ Box Internet (<IP_BOX>)
    │  └─ LXC vaultwarden (100): <IP_LXC_VAULTWARDEN>
    │      └─ vault.elmzn.be (Vaultwarden — public, inscriptions fermées)
    │
-   ├─ Machine #2 : INTRANET (Privé) — Custom PC i7-6700, PVE 9.2.26
+   ├─ Machine #2 : INTRANET (Privé) — Custom PC i7-6700, PVE 9.3.1
    │  ├─ Proxmox host        : <IP_SRV2>
    │  ├─ VM-INTRANET (101)   : <IP_VM_INTRANET> — 4 Go RAM, 3 cœurs
    │  │   └─ Services : NPM, Immich, node_exporter
@@ -130,7 +130,7 @@ Box Internet (<IP_BOX>)
 | **RAM** | 16 GB DDR4 |
 | **SSD** | 512 GB (Proxmox + VMs) |
 | **Réseau** | 2.5 Gigabit Ethernet |
-| **PVE** | 9.1 |
+| **PVE** | 9.3 |
 
 ### **Machine #2 : INTRANET (Custom Build)**
 
@@ -143,7 +143,7 @@ Box Internet (<IP_BOX>)
 | **GPU** | NVIDIA GeForce GTX 980 (4 GB GDDR5) |
 | **Réseau** | Gigabit Ethernet |
 | **Alim** | 850W |
-| **PVE** | 9.2 (noyau 7.0.14-28) |
+| **PVE** | 9.3 (noyau 7.0.14-30) |
 
 ---
 
@@ -485,7 +485,7 @@ restic restore latest --target /restore --tag photos
 
 ### **En place**
 
-- **Machine #1 (Beelink) :** job vzdump hebdomadaire de tous les invités (dimanche 14:00, zstd, mode snapshot) + job quotidien pour Vaultwarden (03:30), sur le disque local
+- **Machine #1 (Beelink) :** job vzdump hebdomadaire des invités (dimanche 14:00, zstd, mode snapshot, 2 copies), sauf Vaultwarden et n8n (éteint) + job quotidien pour Vaultwarden (03:30, 7 jours + 4 semaines), sur le disque local
 - **Machine #2 (srv2) :** dépôt Restic d'Immich (cron) dans `data-pool/backups` ; **aucun job vzdump** pour vm-intranet et filestore
 - **MyTCG :** dump nocturne de la base SQLite (timer `mytcg-backup`)
 - **Hors site / cloud :** aucun (choix assumé, pas de cloud)
@@ -544,6 +544,7 @@ restic restore latest --target /restore --tag photos
 - [x] `zpool scrub` de `data-pool` : 0 octet réparé, 0 erreur (terminé le 2026-10-23 en 3 h 07)
 - [x] srv2 mis à jour (2026-10-23) : 20 paquets dont correctifs de sécurité Debian, noyau 7.0.14-25, redémarrage fait ; invités, NFS et Immich vérifiés après coup
 - [x] Mise à jour de sécurité de tout le parc (2026-11-06) : correctif d'APT (DSA-6607-1, CVE-2026-109518) sur les 2 hôtes Proxmox et tous les invités, puis mises à jour complètes ; PVE 9.2.26, noyau 7.0.14-28 sur les 2 hôtes, noyau 6.12.115 sur `vm-extranet` et `vm-intranet`, tous redémarrés. Détail : `docs/JOURNAL DE BORD/2026-11-06-mise-a-jour-securite-parc.md`
+- [x] Correctifs de sécurité et maintenance (2026-11-20 au 30) : Checkmk 2.5.0p20, NPM 2.17.1, wg-easy 15.5.0, « nginx2root », `srv2` et Beelink en PVE 9.3.1, sauvegardes du coffre préservées, favicon et tuile Vaultwarden sur le portail. Détail : `docs/JOURNAL DE BORD/2026-11-30-correctifs-securite-et-maintenance.md`
 
 ### 🔄 En Cours
 
@@ -599,7 +600,7 @@ Projet sous licence **MIT** - voir [LICENSE](LICENSE).
 
 ---
 
-**Dernière mise à jour:** 12 novembre 2026 (adresses IP du réseau local retirées de la documentation publique)
+**Dernière mise à jour:** 30 novembre 2026 (correctifs de sécurité de novembre, Proxmox 9.3.1 sur les deux hôtes)
 **Version architecture:** 3.2 (3 machines EXTRANET/INTRANET/NAS ZimaOS)
 
 ---

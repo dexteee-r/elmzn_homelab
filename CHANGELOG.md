@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [3.12.0] - 2026-11-30
+
+### Correctifs de securite et maintenance (du 20 au 30 novembre)
+
+#### Changed
+- Checkmk 2.5.0p12 -> 2.5.0p20 (CVE-2026-121374).
+- Nginx Proxy Manager 2.17.1 sur `vm-extranet` (depuis 2.14.0) et `vm-intranet` (depuis 2.15.1).
+- wg-easy 15.4.0 -> 15.5.0 ; ancien portfolio en Next.js 16.4.6.
+- nginx corrige contre « nginx2root » sur `lxc-web`, `mytcg` et le conteneur web de `watchlist`.
+- `srv2` et ses invites mis a jour (sauf le conteneur Minecraft, eteint) : PVE 9.3.1, noyau 7.0.14-30, redemarre.
+- Beelink mis a jour et redemarre : PVE 9.3.1, noyau 7.0.14-31.
+- Disque systeme du Beelink : une ancienne sauvegarde n8n et 3 noyaux 6.17 supprimes (91 % -> 76 %).
+- Convertisseur video/audio : port de l'application reserve au reverse proxy et a la supervision (nftables).
+- Job de sauvegarde hebdomadaire du Beelink : exclut Vaultwarden (job quotidien dedie) et n8n (eteint).
+- Portail `home.elmzn.be` : favicon, tuile Vaultwarden active avec etat en direct.
+
+#### Added
+- Checkmk : verification du convertisseur video/audio (nom public en `401` attendu + `/api/health`).
+
+#### Notes
+- Compte rendu detaille, procedure et pieges : `docs/JOURNAL DE BORD/2026-11-30-correctifs-securite-et-maintenance.md`.
+
 ## [3.11.1] - 2026-11-12
 
 ### Retrait des adresses IP du reseau local
