@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [3.13.0] - 2026-12-10
+
+### Disque de sauvegarde 4 To dans le NAS ZimaOS + 2e copie Immich
+
+#### Added
+- Disque de 4 To dans le NAS ZimaOS (Machine #3), volume `4To-HDD` en Btrfs, alimente par un repartiteur SATA 1 vers 2 au bout du cable existant.
+- Export NFS dedie `/media/4To-HDD/backups`, ouvert a une seule machine (la VM de sauvegarde).
+- Second depot Restic des photos Immich sur ce disque (`scripts/backup-immich-zima.sh`) : dump PostgreSQL, configuration et photos (670 Go, 52 853 fichiers), retention 7 jours / 4 semaines / 3 mois. Verifie : `restic check` sans erreur, dump SQL lisible, restauration d'une photo identique a l'originale.
+- Tuto `docs/tutos/nas-zimaos.md` : etapes 5 (ajouter un disque) et 6 (sauvegarde Immich vers le NAS).
+- Journal de bord `docs/JOURNAL DE BORD/2026-12-10-disque-de-sauvegarde-nas-zimaos.md`.
+
+#### Changed
+- La limite connue du README (depot Restic sur le meme disque que les photos) est levee pour Immich : il existe maintenant une copie sur un autre disque, dans une autre machine. L'ancien depot et son cron de 2h sont inchanges.
+
+#### Notes
+- Un cable « mini 6 broches » generique ne convient pas au port `SATA_PWR` de l'OptiPlex 7040 (connecteur proprietaire Dell, plusieurs fiches l'excluent) : un repartiteur en bout de cable evite le risque.
+- La 1re copie (~670 Go) a fige le NAS (interface, ping et NFS morts, cause non identifiee) : redemarrage au bouton, `restic repair index` (1 paquet manquant, aucune donnee supprimee), puis relance avec `--limit-upload` (~20 Mo/s) qui est allee au bout en ~8 h 45.
+- Aucune planification pour l'instant : le NAS et la machine des photos sont eteints la nuit ; l'heure reste a choisir. Le script ne fait rien si l'un d'eux est injoignable.
+- Reste : sauvegarder aussi les invites du Beelink et le coffre de mots de passe sur ce disque.
+
 ## [3.12.0] - 2026-11-30
 
 ### Correctifs de securite et maintenance (du 20 au 30 novembre)

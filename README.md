@@ -227,10 +227,14 @@ Profils gérés par `mc-switch` :
 | Disque | Taille | FS | Rôle |
 |--------|--------|----|------|
 | nvme0n1 | 238.5 GB | ext4 | OS ZimaOS + /DATA (226 GB) |
-| sda (HDD) | 465.8 GB | btrfs | `/DATA/.media/HDD-500GB` |
+| HDD 500 GB | 465.8 GB | btrfs | `/DATA/.media/HDD-500GB` |
+| HDD 4 To | 3.6 TB | btrfs | `/media/4To-HDD` — sauvegardes (2ᵉ copie Immich, depuis le 2026-12-10) |
+
+*(Les noms `sda`/`sdb` changent quand on ajoute un disque : se fier au modèle et à la taille.)*
 
 **Partage réseau depuis ZimaOS :**
 - **NFS / Samba :** Accessible depuis LAN (`<LAN>`/24)
+- **NFS dédié aux sauvegardes :** `/media/4To-HDD/backups`, exporté à une seule machine (vm-intranet)
 - **ZeroTier :** Accès distant VPN mesh
 
 ---
@@ -488,9 +492,10 @@ restic restore latest --target /restore --tag photos
 - **Machine #1 (Beelink) :** job vzdump hebdomadaire des invités (dimanche 14:00, zstd, mode snapshot, 2 copies), sauf Vaultwarden et n8n (éteint) + job quotidien pour Vaultwarden (03:30, 7 jours + 4 semaines), sur le disque local
 - **Machine #2 (srv2) :** dépôt Restic d'Immich (cron) dans `data-pool/backups` ; **aucun job vzdump** pour vm-intranet et filestore
 - **MyTCG :** dump nocturne de la base SQLite (timer `mytcg-backup`)
+- **Machine #3 (NAS ZimaOS) :** 2ᵉ dépôt Restic d'Immich sur un disque de 4 To dédié (base de données, configuration, photos), depuis le 2026-12-10 — lancé à la main pour l'instant, la planification reste à choisir (le NAS et srv2 sont éteints la nuit). Voir [le tuto](docs/tutos/nas-zimaos.md)
 - **Hors site / cloud :** aucun (choix assumé, pas de cloud)
 
-> ⚠️ **Limite connue (2026-10-23) :** le dépôt Restic d'Immich est sur le même disque ZFS que les photos. Il protège d'une erreur ou d'un bug applicatif, pas d'une panne de ce disque. Une machine de sauvegarde dédiée (support séparé) est à prévoir ; voir « Prochaines Étapes ». Le LXC Minecraft n'est volontairement pas sauvegardé.
+> ℹ️ **Limite levée pour Immich (2026-12-10) :** le dépôt Restic de `srv2` est sur le même disque ZFS que les photos (protège d'un bug applicatif, pas d'une panne de ce disque), mais il existe maintenant une copie sur **un autre disque, dans une autre machine**. Même maison, donc toujours pas de copie hors site. Les invités du Beelink et le coffre de mots de passe ne sont pas encore copiés sur ce disque. Le LXC Minecraft n'est volontairement pas sauvegardé.
 
 ---
 
@@ -545,6 +550,7 @@ restic restore latest --target /restore --tag photos
 - [x] srv2 mis à jour (2026-10-23) : 20 paquets dont correctifs de sécurité Debian, noyau 7.0.14-25, redémarrage fait ; invités, NFS et Immich vérifiés après coup
 - [x] Mise à jour de sécurité de tout le parc (2026-11-06) : correctif d'APT (DSA-6607-1, CVE-2026-109518) sur les 2 hôtes Proxmox et tous les invités, puis mises à jour complètes ; PVE 9.2.26, noyau 7.0.14-28 sur les 2 hôtes, noyau 6.12.115 sur `vm-extranet` et `vm-intranet`, tous redémarrés. Détail : `docs/JOURNAL DE BORD/2026-11-06-mise-a-jour-securite-parc.md`
 - [x] Correctifs de sécurité et maintenance (2026-11-20 au 30) : Checkmk 2.5.0p20, NPM 2.17.1, wg-easy 15.5.0, « nginx2root », `srv2` et Beelink en PVE 9.3.1, sauvegardes du coffre préservées, favicon et tuile Vaultwarden sur le portail. Détail : `docs/JOURNAL DE BORD/2026-11-30-correctifs-securite-et-maintenance.md`
+- [x] Disque de sauvegarde de 4 To dans le NAS ZimaOS + 2ᵉ copie des photos Immich (dépôt Restic sur NFS dédié, 670 Go, vérifiée par une restauration) (2026-12-09/10). Détail : `docs/JOURNAL DE BORD/2026-12-10-disque-de-sauvegarde-nas-zimaos.md`
 
 ### 🔄 En Cours
 
@@ -600,7 +606,7 @@ Projet sous licence **MIT** - voir [LICENSE](LICENSE).
 
 ---
 
-**Dernière mise à jour:** 30 novembre 2026 (correctifs de sécurité de novembre, Proxmox 9.3.1 sur les deux hôtes)
+**Dernière mise à jour:** 10 décembre 2026 (disque de sauvegarde 4 To dans le NAS ZimaOS, 2ᵉ copie des photos Immich)
 **Version architecture:** 3.2 (3 machines EXTRANET/INTRANET/NAS ZimaOS)
 
 ---
