@@ -98,7 +98,10 @@ faudrait envisager une piste matérielle (mémoire, alimentation, câble).
 
 ## Reste à faire
 
-- Planifier la sauvegarde : le NAS et la machine des photos sont éteints la nuit ; choisir une
-  heure où les deux sont allumés (le script ne fait rien si l'un manque).
+- ✅ Planification (fait le soir du 10/12) : le NAS et la machine des photos sont éteints la
+  nuit, et les médias n'arrivent qu'environ une fois par mois. Plutôt qu'une heure fixe, un
+  `cron` toutes les 30 minutes lance la sauvegarde seulement si la dernière réussie a plus de
+  28 jours ; elle démarre donc dans la demi-heure qui suit l'allumage des deux machines. Un
+  rappel sur le PC invite à les allumer (voir l'étape 6.6 du tuto).
 - Sauvegarder aussi les invités Proxmox du Beelink et le coffre de mots de passe sur ce disque.
 - Le disque de 500 Go n'a pas été touché.

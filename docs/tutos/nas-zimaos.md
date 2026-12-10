@@ -191,6 +191,21 @@ rm -rf /tmp/restore-test; umount /mnt/zima-backups
 
 ✅ **Vérifie que :** `restic check` répond `no errors were found`, que le dump SQL commence par `-- PostgreSQL database dump`, et que la photo restaurée est identique à l'originale. Une sauvegarde jamais restaurée n'est pas une sauvegarde.
 
+**6.6 — Lancement automatique, une fois par mois**
+
+Le NAS et la machine des photos ne sont pas allumés en permanence, et les médias ne changent pas tous les jours. Plutôt qu'une heure fixe, la sauvegarde **démarre toute seule dès que tout est allumé et qu'elle est due** :
+
+- [`scripts/backup-immich-zima-auto.sh`](../../scripts/backup-immich-zima-auto.sh) ne fait rien tant que la dernière sauvegarde **réussie** (date écrite par le script dans `/var/lib/backup-immich-zima.last-ok`) a moins de 28 jours.
+- Il est lancé par `cron` toutes les 30 minutes sur la VM : sans effet la plupart du temps, il démarre la sauvegarde dans la demi-heure qui suit l'allumage des deux machines. Si l'une manque, le script de sauvegarde sort sans erreur et recommence au tour suivant.
+
+```bash
+install -m 700 scripts/backup-immich-zima-auto.sh /root/scripts/
+echo 2026-12-10 > /var/lib/backup-immich-zima.last-ok     # date de la dernière sauvegarde réussie
+( crontab -l; echo '*/30 * * * * HOME=/root PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin /root/scripts/backup-immich-zima-auto.sh' ) | crontab -
+```
+
+Il reste à **penser à allumer les machines** : un rappel sur le PC (tâche planifiée, fenêtre « allume le serveur et le NAS » quand la dernière sauvegarde a plus de 30 jours, relancée tous les 3 jours, puis « sauvegarde faite, tu peux éteindre ») évite d'oublier. Il lit la date de dernière sauvegarde sur la VM quand elle est joignable.
+
 ## 🧰 Exploitation / accès
 
 ```bash
@@ -221,7 +236,7 @@ Depuis un PC du LAN : monter le partage Samba `\\<IP-ZimaOS>` et y écrire un fi
 - [ ] Configurer **Home Assistant** (domotique)
 - [ ] Configurer **Poste.io** (serveur mail `elmzn.be`)
 - [x] Disque de sauvegarde 4 To + export NFS dédié + 1ʳᵉ sauvegarde Immich vérifiée (étapes 5 et 6)
-- [ ] Planifier la sauvegarde Immich vers le NAS à une heure où le NAS et la machine des photos sont allumés (aucune tâche programmée pour l'instant)
+- [x] Sauvegarde Immich vers le NAS lancée automatiquement une fois par mois (étape 6.6) + rappel sur le PC
 - [ ] Sauvegarder aussi les invités Proxmox du Beelink et le coffre de mots de passe sur ce disque
 - [ ] Configurer **rclone** vers le cloud (Backblaze B2 ?)
 - Accès distant déjà possible via le [VPN WireGuard](vpn-wireguard-subnet-router.md).

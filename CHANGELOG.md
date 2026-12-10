@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [3.13.1] - 2026-12-10
+
+### Sauvegarde Immich vers le NAS : lancement automatique mensuel
+
+#### Added
+- `scripts/backup-immich-zima-auto.sh` : lance la sauvegarde seulement si la derniere reussie date de plus de 28 jours. Appele par cron toutes les 30 minutes : il demarre dans la demi-heure qui suit l'allumage des deux machines (NAS et machine des photos, pas toujours allumes). Sans effet tant que ce n'est pas l'heure.
+- Rappel sur le PC (tache planifiee) : fenetre « allume le serveur et le NAS » quand la derniere sauvegarde a plus de 30 jours, relancee tous les 3 jours, puis « sauvegarde faite, tu peux eteindre ». Reste hors du depot (contient des adresses du reseau local).
+
+#### Changed
+- `scripts/backup-immich-zima.sh` ecrit la date de la derniere sauvegarde reussie dans `/var/lib/backup-immich-zima.last-ok`.
+- Tuto `docs/tutos/nas-zimaos.md` : etape 6.6. README : sauvegarde automatique mensuelle.
+
 ## [3.13.0] - 2026-12-10
 
 ### Disque de sauvegarde 4 To dans le NAS ZimaOS + 2e copie Immich

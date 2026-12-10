@@ -62,6 +62,7 @@ restic forget --keep-daily 7 --keep-weekly 4 --keep-monthly 3 --prune \
   >>"$LOG_FILE" 2>&1 || { log "ERREUR: nettoyage"; ERRORS=$((ERRORS+1)); }
 
 if [ "$ERRORS" -eq 0 ]; then
+    date +%F > /var/lib/backup-immich-zima.last-ok   # date de la derniere sauvegarde reussie
     log "=== OK: sauvegarde terminee ==="
 else
     log "=== TERMINE avec $ERRORS erreur(s) ==="

@@ -492,7 +492,7 @@ restic restore latest --target /restore --tag photos
 - **Machine #1 (Beelink) :** job vzdump hebdomadaire des invités (dimanche 14:00, zstd, mode snapshot, 2 copies), sauf Vaultwarden et n8n (éteint) + job quotidien pour Vaultwarden (03:30, 7 jours + 4 semaines), sur le disque local
 - **Machine #2 (srv2) :** dépôt Restic d'Immich (cron) dans `data-pool/backups` ; **aucun job vzdump** pour vm-intranet et filestore
 - **MyTCG :** dump nocturne de la base SQLite (timer `mytcg-backup`)
-- **Machine #3 (NAS ZimaOS) :** 2ᵉ dépôt Restic d'Immich sur un disque de 4 To dédié (base de données, configuration, photos), depuis le 2026-12-10 — lancé à la main pour l'instant, la planification reste à choisir (le NAS et srv2 sont éteints la nuit). Voir [le tuto](docs/tutos/nas-zimaos.md)
+- **Machine #3 (NAS ZimaOS) :** 2ᵉ dépôt Restic d'Immich sur un disque de 4 To dédié (base de données, configuration, photos), depuis le 2026-12-10 — elle démarre seule, environ une fois par mois, dès que le NAS et srv2 (pas toujours allumés) sont allumés et que la dernière a plus de 28 jours ; un rappel sur le PC invite à les allumer. Voir [le tuto](docs/tutos/nas-zimaos.md)
 - **Hors site / cloud :** aucun (choix assumé, pas de cloud)
 
 > ℹ️ **Limite levée pour Immich (2026-12-10) :** le dépôt Restic de `srv2` est sur le même disque ZFS que les photos (protège d'un bug applicatif, pas d'une panne de ce disque), mais il existe maintenant une copie sur **un autre disque, dans une autre machine**. Même maison, donc toujours pas de copie hors site. Les invités du Beelink et le coffre de mots de passe ne sont pas encore copiés sur ce disque. Le LXC Minecraft n'est volontairement pas sauvegardé.
