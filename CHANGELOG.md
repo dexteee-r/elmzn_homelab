@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [3.13.2] - 2026-12-10
+
+### Copie des sauvegardes du coffre de mots de passe sur le disque 4 To du NAS
+
+#### Added
+- 3e copie des sauvegardes du coffre (Vaultwarden) sur le disque de 4 To du NAS ZimaOS. Chaine : le Beelink sauvegarde chaque nuit, `srv2` en tire une copie verifiee (deja en place), puis `srv2` la pousse vers le NAS.
+- Dossier d'export NFS dedie, **separe** de celui des photos et ouvert a une seule machine (`srv2`), en lecture/ecriture, droits root seul : la machine qui heberge Immich n'a donc aucun acces aux copies du coffre.
+- Le script de copie se lance toutes les 15 minutes tant que `srv2` est allume ; il ne fait rien si le NAS est eteint, copie via un dossier temporaire, verifie l'archive (`zstd -t`) et la compare octet par octet a la source avant de l'accepter, et garde 12 copies.
+
+#### Notes
+- Les 5 sauvegardes existantes ont ete copiees ; l'empreinte SHA-256 de la derniere est identique sur `srv2` et sur le NAS.
+- Pour que la copie arrive sur le NAS, il faut que `srv2` et le NAS soient allumes en meme temps (le rappel mensuel du PC le dit).
+- Le minuteur systemd declenche une passe des son activation si le delai de demarrage est deja depasse : ne pas lancer de verification en meme temps.
+- `systemctl is-active` renvoie un code different de 0 pour l'etat `activating` : pour attendre la fin d'un service, comparer le texte, pas le code retour.
+
 ## [3.13.1] - 2026-12-10
 
 ### Sauvegarde Immich vers le NAS : lancement automatique mensuel

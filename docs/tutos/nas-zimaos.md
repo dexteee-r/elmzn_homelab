@@ -237,6 +237,7 @@ Depuis un PC du LAN : monter le partage Samba `\\<IP-ZimaOS>` et y écrire un fi
 - [ ] Configurer **Poste.io** (serveur mail `elmzn.be`)
 - [x] Disque de sauvegarde 4 To + export NFS dédié + 1ʳᵉ sauvegarde Immich vérifiée (étapes 5 et 6)
 - [x] Sauvegarde Immich vers le NAS lancée automatiquement une fois par mois (étape 6.6) + rappel sur le PC
-- [ ] Sauvegarder aussi les invités Proxmox du Beelink et le coffre de mots de passe sur ce disque
+- [x] Copie des sauvegardes du coffre de mots de passe sur ce disque (dossier d'export séparé, réservé à `srv2`)
+- [ ] Sauvegarder aussi les invités Proxmox du Beelink sur ce disque
 - [ ] Configurer **rclone** vers le cloud (Backblaze B2 ?)
 - Accès distant déjà possible via le [VPN WireGuard](vpn-wireguard-subnet-router.md).
