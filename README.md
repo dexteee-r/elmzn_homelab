@@ -45,6 +45,7 @@ Le **pourquoi** des choix d'architecture → [docs/ADR/](docs/ADR/). Ce README =
 - ✅ **Portfolio personnel** (`elmzn.be` — Next.js/Docker, LXC dédié sur pve-extranet, déploiement par tirage via timer systemd + CMS Sveltia)
 - ✅ **Web app auto-hébergée** (`watchlist.elmzn.be` — *Series Tracker* : React/Vite + FastAPI + PostgreSQL, déploiement par tirage conditionné à une CI verte)
 - ✅ **Gestionnaire de collection de cartes** (`mytcg.elmzn.be` — *MyTCG* : React + FastAPI + SQLite, stack native, auto-déploiement pull-based)
+- ✅ **Poker en ligne entre amis** (`poker.elmzn.be` — *The High Roller* : Next.js + Socket.io + Prisma/SQLite, [dépôt dédié](https://github.com/dexteee-r/poker_online), inscription sur invitation, LXC dédié isolé du LAN, déploiement automatique à chaque push sur `main`)
 - ✅ **Page link-in-bio** (`links.elmzn.be` — *linktree-host* : Node.js/Express + SQLite, [repo dédié](https://github.com/dexteee-r/linktree-host), en prod public depuis vm-extranet)
 - ⏸️ **Automatisation** (n8n — LXC dédié Docker, arrêté volontairement, inutilisé pour l'instant — configuration conservée pour reprise future)
 - ⏸️ **LLM auto-hébergé** (Ollama + qwen2.5:7b — fait partie de la stack n8n, arrêté avec elle)
@@ -94,6 +95,8 @@ Box Internet (<IP_BOX>)
    │  │   └─ Ollama (qwen2.5:7b) — LLM local CPU, réseau interne Compose, aucun port publié
    │  ├─ LXC mytcg (107)     : <IP_LXC_MYTCG> — 4 Go RAM, 2 cœurs, 20 Go
    │  │   └─ mytcg.elmzn.be (MyTCG — stack native : Nginx + FastAPI/uvicorn + SQLite)
+   │  ├─ LXC poker (110)     : <IP_LXC_POKER> — 2 Go RAM, 2 cœurs, 10 Go
+   │  │   └─ poker.elmzn.be (The High Roller — natif : Node.js + Socket.io + SQLite, WebSockets)
    │  ├─ LXC monitoring (108): <IP_LXC_MONITORING> — 4 Go RAM, 2 cœurs, 20 Go
    │  │   └─ Checkmk (natif, OMD) — supervision Proxmox agentless, piggyback des 8 LXC/VM
    │  └─ LXC vaultwarden (100): <IP_LXC_VAULTWARDEN>
@@ -178,6 +181,7 @@ Box Internet (<IP_BOX>)
 | **n8n** — `media.elmzn.be` | 8081 (LXC 106) | Fichiers statiques temporaires — lecture seule, purge auto 48h — ⏸️ arrêté avec le reste du LXC |
 | **Ollama** | 11434 (interne, LXC 106) | LLM local `qwen2.5:7b` — inférence CPU, joignable uniquement par n8n (réseau Compose), aucun port publié — ⏸️ arrêté avec le reste du LXC |
 | **mytcg.elmzn.be** | 80 (LXC 107) | *MyTCG* — gestionnaire de collection de cartes, stack native (Nginx + FastAPI/uvicorn + SQLite), auto-déploiement pull-based toutes les 5 min ✅ — code dans `/opt/mytcg` (aligné sur les autres services, dépôt resynchronisé), cotes EN + JP rafraîchies automatiquement tous les 3 jours |
+| **poker.elmzn.be** | 3000 (LXC 110) | *The High Roller* — Texas Hold'em entre amis (Next.js + Socket.io + Prisma/SQLite, stack native, un seul processus car les tables vivent en mémoire), public, inscription sur invitation, HTTPS + WebSockets via NPM. Pare-feu du LXC : port 3000 réservé à NPM, aucune connexion sortante vers le LAN. Déploiement par tirage (`poker-deploy.timer`, chaque minute) : tests, build, migrations, redémarrage, retour arrière automatique ; attend la fin des parties en cours. Sauvegarde SQLite nocturne ✅ |
 | **Checkmk** | :80 (LXC 108, IP directe) | Supervision infrastructure — natif (OMD), Special Agent Proxmox VE + 8 hôtes piggyback + HTTP/certificats des sous-domaines publics ✅ — LAN uniquement, pas exposé via NPM |
 | **links.elmzn.be** | 3000 (interne, VM-EXTRANET) | *linktree-host* — page link-in-bio auto-hébergée (Node.js/Express + SQLite, stats par événement horodaté, backup CSV quotidien) — ✅ [repo dédié](https://github.com/dexteee-r/linktree-host), en prod, public (pas de LAN-only) |
 | **vault.elmzn.be** | LXC 100 | *Vaultwarden* — gestionnaire de mots de passe, public, inscriptions fermées, 2FA, backup vzdump quotidien ✅ |

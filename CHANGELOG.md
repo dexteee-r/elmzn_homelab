@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [3.14.0] - 2026-12-20
+
+### Poker en ligne entre amis (`poker.elmzn.be`)
+
+#### Added
+- Nouveau conteneur LXC `poker` (110) sur le Beelink : Debian 13, non privilegie, 2 vCPU, 2 Go de RAM, 10 Go, demarrage automatique. Il heberge *The High Roller* (depot `dexteee-r/poker_online` : Next.js, Socket.io, Prisma, SQLite), public, inscription sur invitation.
+- Service systemd durci (utilisateur systeme dedie, systeme de fichiers en lecture seule sauf la base et le cache de build), secret de session tire au hasard sur le serveur et jamais ecrit dans un depot.
+- Pare-feu nftables dans le conteneur : le port de l'appli n'est ouvert qu'au reverse proxy ; aucune connexion sortante vers le reseau local (le DNS reste public).
+- Deploiement automatique a chaque push sur `main` (`poker-deploy.timer`, une verification par minute). Le depot n'ayant pas de CI GitHub, le script lance lui-meme les tests avant de basculer. Il saute le redemarrage tant qu'une partie est en cours, sauvegarde la base avant chaque deploiement (10 copies gardees) et revient au commit precedent si le build, les migrations ou le controle de sante echouent.
+- Sauvegarde nocturne de la base SQLite (`sqlite3 .backup`, 14 jours). Le conteneur est aussi dans la sauvegarde hebdomadaire Proxmox.
+- Exposition : CNAME OVH vers l'adresse dynamique, hote proxy NPM avec **WebSockets actives**, certificat Let's Encrypt, HTTPS force.
+
+#### Notes
+- Verifie : 238 tests du projet verts sur le serveur, connexion (401 puis 200), cookie `Secure; HttpOnly`, poignee de main WebSocket en 101 a travers NPM, redirection HTTP vers HTTPS, certificat valide. Non verifie : une vraie partie a plusieurs joueurs ; les chemins d'echec du deploiement (tests rouges, controle de sante) ne sont ecrits que sur le papier.
+- Piege 1 : ne jamais mettre `NODE_ENV=production` dans l'environnement charge avant `npm ci`. npm saute alors les dependances de developpement et le build Tailwind echoue (« Cannot find module @tailwindcss/postcss »).
+- Piege 2 : apres un build rate, supprimer `.next` avant de relancer, sinon la meme erreur revient.
+- Piege 3 : installer le paquet `nftables` ecrase `/etc/nftables.conf` par le fichier par defaut ; remettre ses propres regles apres l'installation.
+- Piege 4 : le cookie de session est reserve au HTTPS ; en HTTP simple la connexion echoue sans message.
+- Piege 5 : depuis le reseau local, l'adresse publique ne repond pas (hairpin NAT) ; tester avec le nom force vers le reverse proxy.
+
 ## [3.13.2] - 2026-12-10
 
 ### Copie des sauvegardes du coffre de mots de passe sur le disque 4 To du NAS
