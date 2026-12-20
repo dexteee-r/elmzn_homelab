@@ -56,6 +56,15 @@ rouges et le retour arrière sur contrôle de santé raté. Limite connue : un r
 code, pas la base ; si une migration a déjà été appliquée, la copie d'avant déploiement sert à
 restaurer à la main.
 
+**Mise à jour du soir : la CI existe.** Le projet a reçu un workflow GitHub (lint, tests, build,
+types, migrations, démarrage en production). Le script ne déploie donc plus qu'un commit dont tous
+les contrôles sont terminés et verts ; en cas de doute (rouge, annulé, en cours, API injoignable)
+il n'installe rien. Toujours sans runner : c'est le serveur qui interroge GitHub. Deux détails :
+l'API anonyme est limitée à 60 requêtes par heure et par IP (partagée avec les autres sites), donc
+le verdict est mémorisé par commit ; un commit refusé n'est plus retenté chaque minute. Les tests
+locaux restent : ils avaient déjà refusé un commit (course dans un test, corrigée ensuite) et la
+CI tourne sur un autre Node que le serveur.
+
 ## 4. Vérifications faites
 
 - 238 tests du projet verts sur le serveur.

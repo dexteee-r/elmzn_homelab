@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [3.14.1] - 2026-12-20
+
+### Poker : deploiement conditionne a la CI GitHub
+
+#### Changed
+- `poker-deploy` ne deploie un commit que si **tous les controles de sa CI GitHub sont termines et verts**. Rouge, annule, pas encore termine ou API injoignable : rien n'est deploye (l'API injoignable n'est jamais traitee comme un feu vert). Le depot n'a toujours pas de runner : le serveur interroge GitHub, GitHub ne joint jamais le reseau local.
+- Les tests locaux restent en plus (autre version de Node, autre machine : ils ont deja refuse un commit que la CI n'aurait pas vu).
+- L'API anonyme de GitHub est limitee a 60 requetes par heure et par adresse IP, partagee avec les autres sites. Le script n'interroge donc l'API que lorsqu'un nouveau commit attend, memorise le verdict (vert, rouge) et ralentit a une requete toutes les 10 minutes si la CI n'arrive jamais.
+- Un commit refuse (CI rouge, tests locaux rouges, bascule echouee) n'est plus retente chaque minute : il faut un nouveau commit.
+
+#### Notes
+- Teste de bout en bout : verdict vert reel (deploiement complet), commit marque rouge (ignore, rien deploye), verdicts rouge et « sha inconnu » sur de vrais commits. Non teste en conditions reelles : le verdict « pas termine » et l'API injoignable dans le cycle complet.
+
 ## [3.14.0] - 2026-12-20
 
 ### Poker en ligne entre amis (`poker.elmzn.be`)
