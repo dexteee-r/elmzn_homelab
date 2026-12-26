@@ -15,6 +15,7 @@ Cette section regroupe les **tutoriels** du homelab : on les **suit** pour repro
 | 3 | [Serveur Minecraft (mc-switch)](serveur-minecraft.md) | Intermédiaire | Serveur Minecraft multi-modpacks, bascule en 1 commande |
 | 4 | [NAS ZimaOS](nas-zimaos.md) | Débutant | NAS domestique : partages SMB/NFS + apps |
 | 5 | [Serveur web (Nginx + NPM)](serveur-web.md) | Intermédiaire | Héberger plusieurs sites (statique/React/Next.js) en HTTPS |
+| 6 | [Panneau web Minecraft](panneau-minecraft.md) | Avancé | Piloter le serveur depuis une page web, sauvegardes copiées sur le NAS |
 
 ---
 

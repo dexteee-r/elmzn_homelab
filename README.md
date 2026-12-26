@@ -22,6 +22,7 @@ Tu veux **reproduire** ce homelab ? Suis les **tutos pas à pas** :
 | [VPN WireGuard (subnet-router)](docs/tutos/vpn-wireguard-subnet-router.md) | Accès à tout le LAN homelab depuis l'extérieur |
 | [NAS ZimaOS](docs/tutos/nas-zimaos.md) | Un NAS domestique avec partages SMB/NFS |
 | [Serveur Minecraft](docs/tutos/serveur-minecraft.md) | Un serveur Minecraft multi-profils en LXC |
+| [Panneau web Minecraft](docs/tutos/panneau-minecraft.md) | Page de pilotage, alertes, sauvegardes copiées sur le NAS |
 
 Le **pourquoi** des choix d'architecture → [docs/ADR/](docs/ADR/). Ce README = la **vue d'ensemble**.
 
@@ -107,10 +108,12 @@ Box Internet (<IP_BOX>)
    │  ├─ VM-INTRANET (101)   : <IP_VM_INTRANET> — 4 Go RAM, 3 cœurs
    │  │   └─ Services : NPM, Immich, node_exporter
    │  ├─ LXC minecraft-cobblemon (200) : <IP_LXC_MINECRAFT> — ⏸️ arrêté par défaut, démarré à la main pour jouer (8 Go max)
-   │  │   └─ Serveurs : cobbleverse★ (Fabric), cobblemon-academy (Fabric), demon-slayer (Forge)
+   │  │   └─ Serveurs : fushia★ (Forge), cobbleverse (Fabric), cobblemon-academy (Fabric)
+   │  ├─ LXC panneau-minecraft (203) : <IP_LXC_PANNEAU> — 512 Mo, 1 cœur
+   │  │   └─ mc.intranet.elmzn.be (pilotage du serveur, LAN/VPN, mot de passe)
    │  ├─ LXC filestore (201) : <IP_LXC_FILESTORE>
    │  │   └─ files.elmzn.be (FileBrowser Quantum — dataset ZFS data-pool/files, LAN uniquement)
-   │  └─ LXC nomad (202)     : <IP_LXC_NOMAD> — 3 Go RAM, 2 cœurs, 16 Go + dataset data-pool/nomad
+   │  └─ LXC nomad (202)     : <IP_LXC_NOMAD> — 3 Go RAM, 2 cœurs, 16 Go + dataset data-pool/nomad — démarrage manuel
    │      ├─ nomad.intranet.elmzn.be (Project NOMAD, Docker — Command Center :8080 ; Dozzle :9999 sans proxy)
    │      └─ nomad-docs.intranet.elmzn.be (page de lecture du dépôt, nginx + docsify :80)
    │
@@ -206,15 +209,15 @@ Box Internet (<IP_BOX>)
 
 | Service | IP | Description |
 |---------|-----|-------------|
-| **minecraft-cobblemon** | `<IP_LXC_MINECRAFT>`:25565 | Serveur Minecraft (Fabric/Forge) — pas de démarrage auto : démarrer le LXC 200 dans Proxmox pour jouer, l'arrêter après. Java en `-Xms2G -Xmx6G` |
+| **minecraft-cobblemon** | `<IP_LXC_MINECRAFT>`:25565 | Serveur Minecraft (Fabric/Forge) — pas de démarrage auto : démarrer le LXC 200 dans Proxmox pour jouer, l'arrêter après. Java en `-Xms6G -Xmx6G` (profil `fushia`). Pilotage : [panneau web](docs/tutos/panneau-minecraft.md) |
 
 Profils gérés par `mc-switch` :
 
 | Profil | Modloader | Statut |
 |--------|-----------|--------|
-| `cobbleverse` | Fabric | ★ Actif |
+| `fushia` | Forge 1.20.1 | ★ Actif |
+| `cobbleverse` | Fabric | Disponible |
 | `cobblemon-academy` | Fabric | Disponible |
-| `demon-slayer` | Forge | Disponible |
 
 ### **Stockage ZFS — Machine #2 (4 TB HDD)**
 
@@ -500,7 +503,7 @@ restic restore latest --target /restore --tag photos
 - **Coffre de mots de passe :** les sauvegardes du Beelink sont copiées sur `srv2`, puis sur le disque 4 To du NAS ZimaOS (dossier réservé à `srv2`), 12 copies gardées à chaque étape, depuis le 2026-12-10
 - **Hors site / cloud :** aucun (choix assumé, pas de cloud)
 
-> ℹ️ **Limite levée pour Immich (2026-12-10) :** le dépôt Restic de `srv2` est sur le même disque ZFS que les photos (protège d'un bug applicatif, pas d'une panne de ce disque), mais il existe maintenant une copie sur **un autre disque, dans une autre machine**. Même maison, donc toujours pas de copie hors site. Les invités du Beelink ne sont pas encore copiés sur ce disque. Le LXC Minecraft n'est volontairement pas sauvegardé.
+> ℹ️ **Limite levée pour Immich (2026-12-10) :** le dépôt Restic de `srv2` est sur le même disque ZFS que les photos (protège d'un bug applicatif, pas d'une panne de ce disque), mais il existe maintenant une copie sur **un autre disque, dans une autre machine**. Même maison, donc toujours pas de copie hors site. Les invités du Beelink ne sont pas encore copiés sur ce disque. Le LXC Minecraft n'a pas de sauvegarde vzdump ; ses mondes sont archivés sur `srv2` puis copiés sur le NAS (voir [le tuto](docs/tutos/panneau-minecraft.md)).
 
 ---
 
@@ -611,7 +614,7 @@ Projet sous licence **MIT** - voir [LICENSE](LICENSE).
 
 ---
 
-**Dernière mise à jour:** 10 décembre 2026 (disque de sauvegarde 4 To dans le NAS ZimaOS, 2ᵉ copie des photos Immich)
+**Dernière mise à jour:** 26 décembre 2026 (panneau web Minecraft, sauvegardes des mondes copiées sur le NAS)
 **Version architecture:** 3.2 (3 machines EXTRANET/INTRANET/NAS ZimaOS)
 
 ---

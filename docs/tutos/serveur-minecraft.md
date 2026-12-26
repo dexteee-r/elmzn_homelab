@@ -10,6 +10,8 @@
 | 🧩 Pré-requis | Hôte Proxmox avec **~12 GB RAM libre** · un template LXC Debian |
 | 🔗 Décisions liées | [ADR-011 — LXC Minecraft + mc-switch](../ADR/011-minecraft-lxc-mc-switch.md) · [ADR-002 — Docker vs LXC](../ADR/002-docker-vs-lxc.md) |
 
+> **Mise à jour du 26/12/2026.** Le conteneur est à **4 cœurs, 8 Go, sans swap, 50 Go**, non privilégié, démarré à la demande. Profils : `fushia` (actif, Forge 1.20.1, Java 17, tas de 6 Go, liste blanche), `cobbleverse`, `cobblemon-academy`. Le profil `demon-slayer` a été supprimé. Pilotage, sauvegardes et alertes : [Panneau web Minecraft](panneau-minecraft.md). Les valeurs des étapes ci-dessous datent de la mise en place initiale.
+
 ## 🗺️ Ce qu'on construit
 
 Un **LXC** sur l'hôte `srv2` fait tourner Java + le serveur Minecraft. Un script maison **`mc-switch`** gère plusieurs **profils** (un modpack = un dossier) et bascule le serveur actif via un **symlink**, le tout lancé par un **service systemd**.
@@ -115,10 +117,11 @@ Depuis un client Minecraft, connecte-toi au serveur : `<IP_LXC_MINECRAFT>:25565`
 |----------|----------------|-----|
 | Le serveur ne démarre pas | Mauvais profil actif / jar manquant | `mc-switch status`, vérifier le symlink `active-server` |
 | `OutOfMemoryError` | Heap trop petit vs modpack | Ajuster `-Xmx` dans l'unité systemd |
-| Mondes non sauvegardés | ⚠️ Politique de backup non auditée | Inclure `/home/minecraft/servers/` dans le backup Restic M2 → M1 |
+| Mondes non sauvegardés | Tâche de sauvegarde arrêtée ou NAS éteint | Voir [Panneau web Minecraft](panneau-minecraft.md#-sauvegardes) |
 
 ## ➡️ Et après
 
 - **Versionner** le script `mc-switch` et l'unité `minecraft.service` dans `scripts/` pour une repro complète.
-- **Backups** : intégrer les mondes au backup Restic (voir [ADR-005 — Backup strategy](../ADR/005-backup-strategy.md)).
+- **Pilotage et backups** : [Panneau web Minecraft](panneau-minecraft.md).
+- **Matériel** : [quelle machine pour un serveur moddé ?](../materiel-serveur-minecraft-modde.md)
 - **Accès distant** : le serveur est déjà joignable via le [VPN WireGuard](vpn-wireguard-subnet-router.md).

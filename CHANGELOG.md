@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [3.15.0] - 2026-12-26
+
+### Panneau web Minecraft et sauvegardes des mondes sur le NAS
+
+#### Added
+- Nouveau conteneur LXC `panneau-minecraft` (203) sur `srv2` : page web `mc.intranet.elmzn.be` (LAN/VPN, mot de passe), pilotage du serveur par une cle SSH bridee a une liste fermee de commandes.
+- Fonctions : etat, demarrage et arret, mise a jour du mod, sauvegarde et restauration, liste blanche, admins, expulsion, message en jeu, temps par tick, alertes Discord.
+- Sauvegarde quotidienne des mondes sur `srv2` (7 gardees), copiee sur le disque 4 To du NAS (14 gardees).
+- Tuto `docs/tutos/panneau-minecraft.md` et recherche `docs/materiel-serveur-minecraft-modde.md`.
+
+#### Changed
+- Serveur Minecraft : profil actif `fushia` (Forge 1.20.1), profil `demon-slayer` supprime, console reliee au panneau.
+- LXC `nomad` (202) : demarrage manuel.
+
+#### Notes
+- Non teste : restauration depuis la copie du NAS, actions sur les joueurs en conditions reelles.
+
+---
+
 ## [3.14.1] - 2026-12-20
 
 ### Poker : deploiement conditionne a la CI GitHub

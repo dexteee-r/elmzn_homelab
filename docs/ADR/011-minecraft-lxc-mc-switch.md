@@ -2,6 +2,7 @@
 
 **Date :** 2026-03-20 (documenté à l'audit)
 **Statut :** EN PRODUCTION
+**Mise à jour (2026-12-26) :** ressources réelles : 4 cœurs, 8 Go, sans swap, 50 Go ; démarrage à la demande (plus de 24/7) ; profils `fushia`, `cobbleverse`, `cobblemon-academy` ; mondes sauvegardés et copiés sur le NAS, voir [le tuto du panneau](../tutos/panneau-minecraft.md).
 
 ---
 
