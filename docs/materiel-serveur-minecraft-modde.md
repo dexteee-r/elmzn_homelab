@@ -20,6 +20,8 @@ Le serveur vise 20 ticks par seconde (TPS), soit **50 ms par tick**. Sous 50 ms 
 | AMD Ryzen 9 5950X (4 vCPU), 16 Go, Forge 1.20.1, 290 mods ([ticket GitHub](https://github.com/Tschipcraft/dynamiclights/issues/112)) | 7 joueurs, sans le mod fautif | 20,0 TPS, 20,5 ms médian | un seul rapport d'utilisateur |
 | La même machine | 9 joueurs, avec le mod Dynamic Lights | 8,5 TPS, 106 ms médian | la cause est le mod, pas le matériel |
 | Intel i7-6700 (VM 4 vCPU), 12 Go, Paper **sans mods** ([essai](https://computingforgeeks.com/best-hardware-minecraft-server/)) | 10 / 20 / 40 robots | 5,3 / 10,4 / 23,0 ms en moyenne ; pires ticks 14,5 / 53,7 / 81,5 ms | robots et non joueurs, serveur sans mods |
+| Serveur modpack GT (Forge 47.4.13, Create + GregTech) ([ticket GitHub](https://github.com/TerraFirmaGreg-Team/Modpack-Modern/issues/5400)) | 0 joueur, une machine à packer mal réglée | 57 ms/tick (17 TPS) ; **9,5 ms après avoir retiré 2 blocs** | la cause est un montage en jeu, trouvé avec `spark` |
+| Serveur avec le mod Create (Forge 1.18.2) ([ticket GitHub](https://github.com/Creators-of-Create/Create/issues/5734)) | ferme automatique | TPS/MSPT effondrés par des centaines de milliers d'objets ; rétablis en supprimant la zone | construction du joueur, pas le matériel |
 | **Notre serveur** : Intel i7-6700, LXC 4 cœurs, tas Java 6 Go, Forge 1.20.1 | **0 joueur** | 5 à 6 ms, 20 TPS | ne dit rien de la charge réelle |
 
 Autre cas rapporté (vu seulement en résumé de recherche, page non lue) : un i7-12700K tombait à 5-10 TPS avec 3 joueurs et environ 100 mods, à cause d'une fuite mémoire d'un mod ([fil Admincraft](https://www.answeroverflow.com/m/1429172741222961253)).
@@ -30,10 +32,14 @@ Les lignes du wiki GT New Horizons et du guide ATM10 viennent de résumés de re
 
 | Source | Ce qu'elle dit | Fiabilité |
 |---|---|---|
-| [Wiki GT New Horizons](https://wiki.gtnewhorizons.com/wiki/Server_Setup) (un des packs les plus lourds) | i3/i5 ou mieux ; 6 Go + 0,5 Go par joueur en plus au début, 1 Go en fin de partie ; fréquence avant tout ; SSD préféré | wiki de la communauté du pack |
-| [Nemez](https://nemez.net/posts/20240414-minecraft-cpu-performance-testing/page-8/) (génération de chunks, sans mods, 2024) | l'auteur conseille un Ryzen 5 3600 au minimum pour un serveur privé fluide | essais réels, mais le conseil est un avis |
+| [Wiki GT New Horizons](https://wiki.gtnewhorizons.com/wiki/Server_Setup) (un des packs les plus lourds) | minimum : **1 cœur à 2,5 GHz** (jusqu'à 2 cœurs à 3,5 GHz) ; 6 Go + 0,5 Go par joueur au début, +1 Go en fin de partie ; SSD préféré | wiki de la communauté du pack |
+| [Nemez](https://nemez.net/posts/20240414-minecraft-cpu-performance-testing/page-8/) (génération de chunks, sans mods, 2024) | Ryzen 5 3600 au minimum pour un serveur privé fluide ; l'auteur fait tourner les siens sur un Xeon E3-1275 v6 ; un i5-4460 est « tout juste utilisable » | essais réels, mais le conseil est un avis |
 | [Guide ATM10](https://spot.gg/en/minecraft/guides/all-the-mods-10-modpack-guide) | environ 10 à 16 Go de RAM selon le nombre de joueurs | guide de site de jeu |
 | Blogs d'hébergeurs et comparatifs d'achat | Ryzen 5 9600X, mini PC récents, 16 à 32 Go pour les gros packs | commerciaux, souvent contradictoires |
+
+## Le mod avant le matériel
+
+Dans presque tous les cas réels trouvés, la chute de fluidité venait **d'un mod ou d'un montage en jeu**, pas de la machine : un seul mod (Dynamic Lights) multipliant le temps par tick par 5, deux blocs mal réglés le faisant passer de 9,5 à 57 ms, une ferme Create accumulant des centaines de milliers d'objets. À chaque fois, l'outil `spark` a permis de trouver le coupable. **Conclusion : mesurer et chercher le coupable avant d'acheter.**
 
 ## Ce que ça veut dire pour notre serveur
 
